@@ -1,14 +1,11 @@
 using System;
+using Domain.Common;
 
-namespace Infrastructure.Entities
+namespace Domain.Entities
 {
-    using Domain.Common;
-
     public class OrganizationMember : TimestampedEntity
     {
-        // Backing properties are assigned via constructor in domain code. Keep
-        // a private parameterless ctor for EF and make properties init-only
-        // but not 'required' so the ctor can assign them.
+        // Backing properties are assigned via constructor in domain code.
         public Guid OrganizationId { get; private init; }
         public Organization Organization { get; private init; } = null!;
 

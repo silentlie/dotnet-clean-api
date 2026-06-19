@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 
-namespace Infrastructure.Entities
+namespace Domain.Entities
 {
     public class JointParty : Party
     {
@@ -11,7 +10,6 @@ namespace Infrastructure.Entities
         private readonly List<Person> _people = [];
         public IReadOnlyCollection<Person> People => _people.AsReadOnly();
 
-        // Parameterless ctor for EF
         private JointParty() : base() { }
 
         // Domain ctor: create a joint party from given people

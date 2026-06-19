@@ -1,10 +1,8 @@
 using System;
-using System.ComponentModel.DataAnnotations.Schema;
 using Domain.Common;
 using Domain.ValueObjects;
-using Domain.Entities;
 
-namespace Infrastructure.Entities
+namespace Domain.Entities
 {
     public class Transaction : TimestampedEntity
     {
@@ -28,7 +26,6 @@ namespace Infrastructure.Entities
         /// allows initializing the Transaction from a Money value which will set
         /// the Amount, Currency and CurrencyCode fields appropriately.
         /// </summary>
-        [NotMapped]
         public Money Money
         {
             get => new(Amount, Currency);
@@ -37,9 +34,7 @@ namespace Infrastructure.Entities
         // CreatedAt/UpdatedAt inherited from TimestampedEntity
         public string? Description { get; private init; }
 
-        // Parameterless ctor for EF and serializers
-        // Initialize non-nullable navigation/currency properties with null-forgiving/defaults
-        // EF will populate these when materializing the entity.
+        // Required by serializers and object materializers.
         protected Transaction()
         {
             FromAccount = null!;

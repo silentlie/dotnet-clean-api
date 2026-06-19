@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Infrastructure.Entities;
 using Domain.Common;
 using Domain.Entities;
 
@@ -31,7 +30,8 @@ namespace Infrastructure.Data
             modelBuilder.Entity<Party>(b =>
             {
                 b.HasKey(p => p.Id);
-                // Party.Name is a runtime-only computed property (NotMapped). Do not map it to the DB.
+                // Party.Name is a runtime-only computed property. Do not map it to the DB.
+                b.Ignore(p => p.Name);
             });
 
             modelBuilder.Entity<Person>(b =>
@@ -53,6 +53,7 @@ namespace Infrastructure.Data
             modelBuilder.Entity<Account>(b =>
             {
                 b.HasKey(a => a.Id);
+                b.Ignore(a => a.Currency);
                 b.Property(a => a.Balance).HasColumnType("decimal(18,2)");
 
                 // Account number and uniqueness
@@ -80,6 +81,7 @@ namespace Infrastructure.Data
             modelBuilder.Entity<Transaction>(b =>
             {
                 b.HasKey(t => t.Id);
+                b.Ignore(t => t.Money);
                 b.Property(t => t.Amount).HasColumnType("decimal(18,2)");
                 b.Property(t => t.CreatedAt).IsRequired();
 

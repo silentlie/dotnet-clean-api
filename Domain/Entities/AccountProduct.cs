@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
 using Domain.Common;
-using Domain.Entities;
 
-namespace Infrastructure.Entities
+namespace Domain.Entities
 {
     public enum ProductStatus
     {
@@ -29,7 +28,7 @@ namespace Infrastructure.Entities
         public DateTime? From { get; private set; }
         public DateTime? To { get; private set; }
 
-        // Lifecycle status for the product. Stored as an enum (int) in the DB by default.
+        // Lifecycle status for the product.
         public ProductStatus Status { get; private set; } = ProductStatus.Active;
         // CreatedAt/UpdatedAt inherited from TimestampedEntity
 

@@ -4,8 +4,7 @@ namespace Domain.Entities
 {
     public record Currency
     {
-        // ISO 4217 code, e.g. USD, EUR
-        // Use private init and provide domain ctor; keep a parameterless ctor for EF/serializers.
+        // ISO 4217 code, e.g. USD, EUR.
         public string Code { get; private init; } = null!;
         public string Name { get; private init; } = null!;
         public string? Symbol { get; private init; }

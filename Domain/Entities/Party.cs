@@ -1,19 +1,17 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
 using Domain.Common;
 
-namespace Infrastructure.Entities
+namespace Domain.Entities
 {
 
     public abstract class Party : TimestampedEntity
     {
-        // Immutable identity properties. Provide safe defaults; EF will override when materializing.
+        // Immutable identity properties. Provide safe defaults for new aggregate instances.
         public Guid Id { get; private init; } = Guid.NewGuid();
 
         // Display name is computed by derived types (Person, Organization, JointParty).
-        // It's NotMapped because it's a runtime convenience for UI; not used for searching/indexing.
-        [NotMapped]
+        // Runtime convenience for UI; not used for searching/indexing.
         public abstract string Name { get; }
 
         // CreatedAt/UpdatedAt are provided by TimestampedEntity
@@ -21,7 +19,6 @@ namespace Infrastructure.Entities
         // Accounts owned by this party (User or Organization)
         public ICollection<Account> Accounts { get; private init; } = [];
 
-        // Protected ctor for EF
         protected Party()
         {
         }
