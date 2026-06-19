@@ -3,8 +3,9 @@
 ################################################################################
 # restore
 ################################################################################
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:9.0 AS restore
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS restore
 COPY *.sln* .
+COPY Directory.Packages.props NuGet.config ./
 COPY --parents */*.csproj .
 RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
     dotnet restore
@@ -41,7 +42,7 @@ RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
 ################################################################################
 # api-final
 ################################################################################
-FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS api-final
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS api-final
 USER $APP_UID
 ARG SRC_DIR
 WORKDIR ${SRC_DIR}
@@ -51,5 +52,5 @@ ENTRYPOINT ["dotnet", "API.dll"]
 ################################################################################
 # api-dev
 ################################################################################
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS api-dev
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS api-dev
 ENTRYPOINT ["dotnet", "watch", "--project", "API", "--no-launch-profile"]
