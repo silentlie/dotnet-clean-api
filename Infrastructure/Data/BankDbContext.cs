@@ -81,7 +81,6 @@ namespace Infrastructure.Data
             modelBuilder.Entity<Transaction>(b =>
             {
                 b.HasKey(t => t.Id);
-                b.Ignore(t => t.Money);
                 b.Property(t => t.Amount).HasColumnType("bigint");
                 b.Property(t => t.CreatedAt).IsRequired();
 

@@ -1,6 +1,5 @@
 using System;
 using Domain.Common;
-using Domain.ValueObjects;
 
 namespace Domain.Entities
 {
@@ -21,17 +20,6 @@ namespace Domain.Entities
         public string CurrencyCode { get; private init; } = null!;
         public Currency Currency { get; private init; } = null!;
 
-        /// <summary>
-        /// Computed Money value built from Amount and Currency. This property does
-        /// not store a Money instance; it constructs one on get. The init accessor
-        /// allows initializing the Transaction from a Money value which will set
-        /// the Amount, Currency and CurrencyCode fields appropriately.
-        /// </summary>
-        public Money Money
-        {
-            get => new(Amount, Currency);
-        }
-
         // CreatedAt/UpdatedAt inherited from TimestampedEntity
         public string? Description { get; private init; }
 
@@ -45,17 +33,23 @@ namespace Domain.Entities
         }
 
         /// <summary>
-        /// Create a new Transaction using Account objects and a Money value.
+        /// Create a new transaction between accounts that use the same currency.
+        /// The amount is expressed in the accounts' currency minor units.
         /// </summary>
-        public Transaction(Account fromAccount, Account toAccount, Money money, string? description = null)
+        public Transaction(
+            Account fromAccount,
+            Account toAccount,
+            long amountInMinorUnits,
+            string? description = null)
         {
             ArgumentNullException.ThrowIfNull(fromAccount, nameof(fromAccount));
             ArgumentNullException.ThrowIfNull(toAccount, nameof(toAccount));
-            ArgumentNullException.ThrowIfNull(money.Currency, nameof(money.Currency));
 
-            if (money.Amount <= 0)
+            if (amountInMinorUnits <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(money), "Transaction amount must be greater than zero.");
+                throw new ArgumentOutOfRangeException(
+                    nameof(amountInMinorUnits),
+                    "Transaction amount must be greater than zero.");
             }
 
             if (fromAccount.Id == toAccount.Id)
@@ -73,17 +67,12 @@ namespace Domain.Entities
                 throw new InvalidOperationException("The destination account must be active.");
             }
 
-            if (!HasCurrency(fromAccount, money.Currency))
+            if (!fromAccount.HasSameCurrencyAs(toAccount))
             {
-                throw new InvalidOperationException("Transaction currency must match the source account currency.");
+                throw new InvalidOperationException("Source and destination accounts must use the same currency.");
             }
 
-            if (!HasCurrency(toAccount, money.Currency))
-            {
-                throw new InvalidOperationException("Transaction currency must match the destination account currency.");
-            }
-
-            if (fromAccount.Balance < money.Amount)
+            if (fromAccount.Balance < amountInMinorUnits)
             {
                 throw new InvalidOperationException("The source account has insufficient funds.");
             }
@@ -92,13 +81,10 @@ namespace Domain.Entities
             ToAccount = toAccount;
             FromAccountId = fromAccount.Id;
             ToAccountId = toAccount.Id;
-            Amount = money.Amount;
-            Currency = money.Currency;
-            CurrencyCode = money.Currency.Code;
+            Amount = amountInMinorUnits;
+            Currency = fromAccount.Currency;
+            CurrencyCode = fromAccount.Currency.Code;
             Description = description;
         }
-
-        private static bool HasCurrency(Account account, Currency currency) =>
-            string.Equals(account.Currency.Code, currency.Code, StringComparison.OrdinalIgnoreCase);
     }
 }

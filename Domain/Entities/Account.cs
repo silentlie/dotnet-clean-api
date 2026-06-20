@@ -51,6 +51,13 @@ namespace Domain.Entities
         // Expose the currency via the product (convenience getter)
         public Currency Currency => Product.Currency;
 
+        /// <summary>
+        /// Determines whether another account uses the same currency.
+        /// Account balances are always denominated in their product currency.
+        /// </summary>
+        public bool HasSameCurrencyAs(Account? other) =>
+            other is not null && Currency.HasSameCodeAs(other.Currency);
+
         // CreatedAt/UpdatedAt inherited from TimestampedEntity
 
         // Transactions sent from this account.

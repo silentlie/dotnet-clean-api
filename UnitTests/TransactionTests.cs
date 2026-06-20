@@ -1,5 +1,4 @@
 using Domain.Entities;
-using Domain.ValueObjects;
 
 namespace UnitTests;
 
@@ -17,9 +16,9 @@ public class TransactionTests
         var destination = CreateAccount(Aud, "DESTINATION");
 
         var exception = Assert.Throws<ArgumentOutOfRangeException>(
-            () => new Transaction(source, destination, new Money(amount, Aud)));
+            () => new Transaction(source, destination, amount));
 
-        Assert.Equal("money", exception.ParamName);
+        Assert.Equal("amountInMinorUnits", exception.ParamName);
     }
 
     [Fact]
@@ -28,33 +27,37 @@ public class TransactionTests
         var account = CreateAccount(Aud, "ACCOUNT");
 
         var exception = Assert.Throws<ArgumentException>(
-            () => new Transaction(account, account, new Money(1, Aud)));
+            () => new Transaction(account, account, 1));
 
         Assert.Equal("toAccount", exception.ParamName);
     }
 
     [Fact]
-    public void Constructor_rejects_currency_different_from_source_account()
-    {
-        var source = CreateAccount(Aud, "SOURCE");
-        var destination = CreateAccount(Aud, "DESTINATION");
-
-        var exception = Assert.Throws<InvalidOperationException>(
-            () => new Transaction(source, destination, new Money(1, Usd)));
-
-        Assert.Equal("Transaction currency must match the source account currency.", exception.Message);
-    }
-
-    [Fact]
-    public void Constructor_rejects_currency_different_from_destination_account()
+    public void Constructor_rejects_accounts_with_different_currencies()
     {
         var source = CreateAccount(Aud, "SOURCE");
         var destination = CreateAccount(Usd, "DESTINATION");
 
         var exception = Assert.Throws<InvalidOperationException>(
-            () => new Transaction(source, destination, new Money(1, Aud)));
+            () => new Transaction(source, destination, 1));
 
-        Assert.Equal("Transaction currency must match the destination account currency.", exception.Message);
+        Assert.Equal("Source and destination accounts must use the same currency.", exception.Message);
+    }
+
+    [Fact]
+    public void Constructor_uses_source_currency_when_account_currency_codes_match()
+    {
+        var sourceCurrency = new Currency("AUD", "Australian Dollar", "$");
+        var destinationCurrency = new Currency("aud", "Australian Dollars", "A$");
+        var source = CreateAccount(sourceCurrency, "SOURCE");
+        var destination = CreateAccount(destinationCurrency, "DESTINATION");
+        SetBalance(source, 100);
+
+        var transaction = new Transaction(source, destination, 25);
+
+        Assert.Equal(25, transaction.Amount);
+        Assert.Equal("AUD", transaction.CurrencyCode);
+        Assert.Same(sourceCurrency, transaction.Currency);
     }
 
     [Theory]
@@ -68,7 +71,7 @@ public class TransactionTests
         SetStatus(source, status);
 
         var exception = Assert.Throws<InvalidOperationException>(
-            () => new Transaction(source, destination, new Money(1, Aud)));
+            () => new Transaction(source, destination, 1));
 
         Assert.Equal("The source account must be active.", exception.Message);
     }
@@ -84,7 +87,7 @@ public class TransactionTests
         SetStatus(destination, status);
 
         var exception = Assert.Throws<InvalidOperationException>(
-            () => new Transaction(source, destination, new Money(1, Aud)));
+            () => new Transaction(source, destination, 1));
 
         Assert.Equal("The destination account must be active.", exception.Message);
     }
@@ -96,7 +99,7 @@ public class TransactionTests
         var destination = CreateAccount(Aud, "DESTINATION");
 
         var exception = Assert.Throws<InvalidOperationException>(
-            () => new Transaction(source, destination, new Money(1, Aud)));
+            () => new Transaction(source, destination, 1));
 
         Assert.Equal("The source account has insufficient funds.", exception.Message);
     }
@@ -110,4 +113,7 @@ public class TransactionTests
 
     private static void SetStatus(Account account, AccountStatus status) =>
         typeof(Account).GetProperty(nameof(Account.Status))!.SetValue(account, status);
+
+    private static void SetBalance(Account account, long balance) =>
+        typeof(Account).GetProperty(nameof(Account.Balance))!.SetValue(account, balance);
 }
