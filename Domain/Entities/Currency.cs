@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using Domain.Exceptions;
 
 namespace Domain.Entities
 {
@@ -21,7 +22,7 @@ namespace Domain.Entities
             var normalizedCode = code.Trim().ToUpperInvariant();
             if (normalizedCode.Length != 3 || normalizedCode.Any(character => character is < 'A' or > 'Z'))
             {
-                throw new ArgumentException("Currency code must contain exactly three letters.", nameof(code));
+                throw new InvalidCurrencyCodeException(nameof(code));
             }
 
             Code = normalizedCode;

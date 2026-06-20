@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Domain.Exceptions;
 
 namespace Domain.Entities
 {
@@ -19,19 +20,13 @@ namespace Domain.Entities
             var members = people.ToList();
 
             if (members.Any(p => p is null))
-                throw new ArgumentException(
-                    "Members cannot contain null values.",
-                    nameof(people));
+                throw new NullJointPartyMemberException(nameof(people));
 
             if (members.Count < 2)
-                throw new ArgumentException(
-                    "A joint party must contain at least two people.",
-                    nameof(people));
+                throw new InsufficientJointPartyMembersException(nameof(people));
 
             if (members.Select(p => p.Id).Distinct().Count() != members.Count)
-                throw new ArgumentException(
-                    "A joint party cannot contain duplicate people.",
-                    nameof(people));
+                throw new DuplicateJointPartyMemberException(nameof(people));
 
             _people.AddRange(members);
         }

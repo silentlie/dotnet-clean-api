@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Domain.Common;
+using Domain.Exceptions;
 
 namespace Domain.Entities
 {
@@ -23,6 +24,12 @@ namespace Domain.Entities
         {
             ArgumentNullException.ThrowIfNull(owner, nameof(owner));
             ArgumentNullException.ThrowIfNull(product, nameof(product));
+
+            if (!product.IsAvailableAt(DateTime.UtcNow))
+            {
+                throw new AccountProductUnavailableException();
+            }
+
             Owner = owner;
             OwnerId = owner.Id;
             Product = product;
@@ -57,6 +64,115 @@ namespace Domain.Entities
         /// </summary>
         public bool HasSameCurrencyAs(Account? other) =>
             other is not null && Currency.HasSameCodeAs(other.Currency);
+
+        public void Credit(long amountInMinorUnits)
+        {
+            EnsureCanCredit(amountInMinorUnits);
+            Balance = checked(Balance + amountInMinorUnits);
+            Touch();
+        }
+
+        public void Debit(long amountInMinorUnits)
+        {
+            EnsureCanDebit(amountInMinorUnits);
+            Balance = checked(Balance - amountInMinorUnits);
+            Touch();
+        }
+
+        public void Activate()
+        {
+            EnsureNotClosed();
+            ChangeStatus(AccountStatus.Active);
+        }
+
+        public void MarkPending()
+        {
+            EnsureNotClosed();
+            ChangeStatus(AccountStatus.Pending);
+        }
+
+        public void Freeze()
+        {
+            EnsureNotClosed();
+            ChangeStatus(AccountStatus.Frozen);
+        }
+
+        public void Close()
+        {
+            if (Balance != 0)
+            {
+                throw new AccountBalanceNotZeroException();
+            }
+
+            ChangeStatus(AccountStatus.Closed);
+        }
+
+        internal void EnsureCanCredit(long amountInMinorUnits)
+        {
+            EnsurePositiveAmount(amountInMinorUnits);
+            EnsureActive();
+
+            try
+            {
+                _ = checked(Balance + amountInMinorUnits);
+            }
+            catch (OverflowException exception)
+            {
+                throw new AccountBalanceLimitExceededException(exception);
+            }
+        }
+
+        internal void EnsureCanDebit(long amountInMinorUnits)
+        {
+            EnsurePositiveAmount(amountInMinorUnits);
+            EnsureActive();
+
+            if (Balance < amountInMinorUnits)
+            {
+                throw new InsufficientFundsException();
+            }
+        }
+
+        internal void AddOutgoingTransaction(Transaction transaction) =>
+            OutgoingTransactions.Add(transaction);
+
+        internal void AddIncomingTransaction(Transaction transaction) =>
+            IncomingTransactions.Add(transaction);
+
+        private static void EnsurePositiveAmount(long amountInMinorUnits)
+        {
+            if (amountInMinorUnits <= 0)
+            {
+                throw new InvalidAccountAmountException(nameof(amountInMinorUnits));
+            }
+        }
+
+        private void EnsureActive()
+        {
+            if (Status != AccountStatus.Active)
+            {
+                throw new AccountNotActiveException();
+            }
+        }
+
+        private void EnsureNotClosed()
+        {
+            if (Status == AccountStatus.Closed)
+            {
+                throw new ClosedAccountStatusChangeException();
+            }
+        }
+
+        private void ChangeStatus(AccountStatus status)
+        {
+            if (Status == status)
+            {
+                return;
+            }
+
+            Status = status;
+            Touch();
+        }
 
         // CreatedAt/UpdatedAt inherited from TimestampedEntity
 
