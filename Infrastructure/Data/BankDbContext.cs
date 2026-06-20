@@ -4,10 +4,8 @@ using Domain.Entities;
 
 namespace Infrastructure.Data
 {
-    public class BankDbContext : DbContext
+    public class BankDbContext(DbContextOptions<BankDbContext> options) : DbContext(options)
     {
-        public BankDbContext(DbContextOptions<BankDbContext> options) : base(options) { }
-
         public DbSet<Account> Accounts { get; set; } = null!;
         public DbSet<AccountProduct> AccountProducts { get; set; } = null!;
         public DbSet<Person> People { get; set; } = null!;
