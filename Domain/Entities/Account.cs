@@ -52,7 +52,10 @@ namespace Domain.Entities
 
         // CreatedAt/UpdatedAt inherited from TimestampedEntity
 
-        // Single transaction collection (merged incoming/outgoing)
-        public ICollection<Transaction> Transactions { get; private init; } = [];
+        // Transactions sent from this account.
+        public ICollection<Transaction> OutgoingTransactions { get; private init; } = [];
+
+        // Transactions received by this account.
+        public ICollection<Transaction> IncomingTransactions { get; private init; } = [];
     }
 }

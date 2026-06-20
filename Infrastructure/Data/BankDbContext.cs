@@ -95,12 +95,12 @@ namespace Infrastructure.Data
                 b.Navigation(t => t.Currency).AutoInclude();
 
                 b.HasOne(t => t.FromAccount)
-                    .WithMany(a => a.Transactions)
+                    .WithMany(a => a.OutgoingTransactions)
                     .HasForeignKey(t => t.FromAccountId)
                     .OnDelete(DeleteBehavior.Restrict);
 
                 b.HasOne(t => t.ToAccount)
-                    .WithMany(a => a.Transactions)
+                    .WithMany(a => a.IncomingTransactions)
                     .HasForeignKey(t => t.ToAccountId)
                     .OnDelete(DeleteBehavior.Restrict);
             });
