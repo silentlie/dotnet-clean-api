@@ -11,7 +11,7 @@ public class TransactionTests
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
-    public void Constructor_rejects_non_positive_amount(decimal amount)
+    public void Constructor_rejects_non_positive_amount(long amount)
     {
         var source = CreateAccount(Aud, "SOURCE");
         var destination = CreateAccount(Aud, "DESTINATION");

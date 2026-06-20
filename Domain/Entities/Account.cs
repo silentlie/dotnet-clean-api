@@ -41,7 +41,8 @@ namespace Domain.Entities
         public Guid OwnerId { get; private init; }
         public Party Owner { get; private init; } = null!;
 
-        public decimal Balance { get; private set; } = 0m;
+        // Stored as minor units for the product currency.
+        public long Balance { get; private set; }
 
         // Product reference (defines currency and product metadata)
         public string ProductCode { get; private init; } = null!;

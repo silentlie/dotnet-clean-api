@@ -11,14 +11,15 @@ namespace Domain.ValueObjects
     public readonly record struct Money : IComparable<Money>, IComparable
     {
         // Explicit properties to avoid issues with positional constructor duplication
-        public decimal Amount { get; private init; }
+        // Stored as minor units; Currency.DecimalPlaces controls display conversion.
+        public long Amount { get; private init; }
         public Currency Currency { get; private init; }
 
-        public Money(decimal amount, Currency currency)
+        public Money(long amount, Currency currency)
         {
             ArgumentNullException.ThrowIfNull(currency);
             Currency = currency;
-            Amount = decimal.Round(amount, Currency.DecimalPlaces, MidpointRounding.AwayFromZero);
+            Amount = amount;
         }
 
         private static void EnsureSameCurrency(in Money a, in Money b)
@@ -61,7 +62,7 @@ namespace Domain.ValueObjects
         public static Money operator +(in Money a, in Money b)
         {
             EnsureSameCurrency(a, b);
-            return new Money(a.Amount + b.Amount, a.Currency);
+            return new Money(checked(a.Amount + b.Amount), a.Currency);
         }
 
         /// <summary>
@@ -70,25 +71,27 @@ namespace Domain.ValueObjects
         public static Money operator -(in Money a, in Money b)
         {
             EnsureSameCurrency(a, b);
-            return new Money(a.Amount - b.Amount, a.Currency);
+            return new Money(checked(a.Amount - b.Amount), a.Currency);
         }
 
         /// <summary>
         /// Unary negation.
         /// </summary>
-        public static Money operator -(in Money a) => new(-a.Amount, a.Currency);
+        public static Money operator -(in Money a) => new(checked(-a.Amount), a.Currency);
 
         /// <summary>
         /// Multiply monetary amount by a scalar factor.
         /// </summary>
-        public static Money operator *(in Money a, decimal factor) => new(a.Amount * factor, a.Currency);
+        public static Money operator *(in Money a, decimal factor) =>
+            new(ToMinorUnits(a.Amount * factor), a.Currency);
 
         public static Money operator *(decimal factor, in Money a) => a * factor;
 
         /// <summary>
         /// Divide monetary amount by a scalar divisor.
         /// </summary>
-        public static Money operator /(in Money a, decimal divisor) => new(a.Amount / divisor, a.Currency);
+        public static Money operator /(in Money a, decimal divisor) =>
+            new(ToMinorUnits(a.Amount / divisor), a.Currency);
 
         /// <summary>
         /// Divide two Money amounts (same currency) returning the scalar ratio (decimal).
@@ -96,7 +99,7 @@ namespace Domain.ValueObjects
         public static decimal operator /(in Money a, in Money b)
         {
             EnsureSameCurrency(a, b);
-            return a.Amount / b.Amount;
+            return (decimal)a.Amount / b.Amount;
         }
 
         /// <summary>
@@ -122,6 +125,27 @@ namespace Domain.ValueObjects
         /// <summary>
         /// Render as "{amount} {currencyCode}".
         /// </summary>
-        public override string ToString() => $"{Amount} {Currency.Code}";
+        public override string ToString() => $"{ToDecimalAmount()} {Currency.Code}";
+
+        public decimal ToDecimalAmount() => Amount / GetScale(Currency.DecimalPlaces);
+
+        private static long ToMinorUnits(decimal amount) =>
+            checked((long)decimal.Round(amount, 0, MidpointRounding.AwayFromZero));
+
+        private static decimal GetScale(byte decimalPlaces)
+        {
+            if (decimalPlaces > 28)
+            {
+                throw new InvalidOperationException("Currency decimal places cannot exceed 28.");
+            }
+
+            decimal scale = 1;
+            for (var i = 0; i < decimalPlaces; i++)
+            {
+                scale *= 10;
+            }
+
+            return scale;
+        }
     }
 }

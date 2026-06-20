@@ -14,7 +14,8 @@ namespace Domain.Entities
         public Guid ToAccountId { get; private init; }
         public Account ToAccount { get; private init; } = null!;
 
-        public decimal Amount { get; private init; }
+        // Stored as minor units for Currency.
+        public long Amount { get; private init; }
 
         // Currency for this transaction (ISO 4217 code)
         public string CurrencyCode { get; private init; } = null!;
