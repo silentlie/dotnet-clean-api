@@ -11,8 +11,10 @@ namespace Domain.Entities
         public string Email { get; private set; } = null!;
         public string Phone { get; private set; } = null!;
         public ICollection<OrganizationMember> Memberships { get; private init; } = [];
+
         // Many-to-many: the joint parties this person is a member of.
-        public ICollection<JointParty> JointParties { get; private init; } = [];
+        private readonly List<JointParty> _jointParties = [];
+        public IReadOnlyCollection<JointParty> JointParties => _jointParties.AsReadOnly();
 
         private Person() : base()
         {

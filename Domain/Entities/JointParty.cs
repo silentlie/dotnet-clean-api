@@ -16,9 +16,24 @@ namespace Domain.Entities
         public JointParty(IEnumerable<Person> people) : base()
         {
             ArgumentNullException.ThrowIfNull(people);
-            var list = people.ToList();
-            if (list.Count < 2) throw new ArgumentException("A joint party must contain at least two people.", nameof(people));
-            _people.AddRange(list);
+            var members = people.ToList();
+
+            if (members.Any(p => p is null))
+                throw new ArgumentException(
+                    "Members cannot contain null values.",
+                    nameof(people));
+
+            if (members.Count < 2)
+                throw new ArgumentException(
+                    "A joint party must contain at least two people.",
+                    nameof(people));
+
+            if (members.Select(p => p.Id).Distinct().Count() != members.Count)
+                throw new ArgumentException(
+                    "A joint party cannot contain duplicate people.",
+                    nameof(people));
+
+            _people.AddRange(members);
         }
 
         public override string Name => _people != null && _people.Count != 0

@@ -115,8 +115,16 @@ namespace Infrastructure.Data
                     .WithMany(p => p.JointParties);
 
                 // Use field access for the People navigation so EF can populate the private backing list.
-                b.Navigation(j => j.People).UsePropertyAccessMode(PropertyAccessMode.Field);
+                b.Navigation(j => j.People)
+                    .HasField("_people")
+                    .UsePropertyAccessMode(PropertyAccessMode.Field)
+                    .AutoInclude();
             });
+
+            modelBuilder.Entity<Person>()
+                .Navigation(p => p.JointParties)
+                .HasField("_jointParties")
+                .UsePropertyAccessMode(PropertyAccessMode.Field);
 
             modelBuilder.Entity<AccountProduct>(b =>
             {
