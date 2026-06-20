@@ -51,6 +51,42 @@ namespace Domain.Entities
             ArgumentNullException.ThrowIfNull(fromAccount, nameof(fromAccount));
             ArgumentNullException.ThrowIfNull(toAccount, nameof(toAccount));
             ArgumentNullException.ThrowIfNull(money.Currency, nameof(money.Currency));
+
+            if (money.Amount <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(money), "Transaction amount must be greater than zero.");
+            }
+
+            if (fromAccount.Id == toAccount.Id)
+            {
+                throw new ArgumentException("Source and destination accounts must be different.", nameof(toAccount));
+            }
+
+            if (fromAccount.Status != AccountStatus.Active)
+            {
+                throw new InvalidOperationException("The source account must be active.");
+            }
+
+            if (toAccount.Status != AccountStatus.Active)
+            {
+                throw new InvalidOperationException("The destination account must be active.");
+            }
+
+            if (!HasCurrency(fromAccount, money.Currency))
+            {
+                throw new InvalidOperationException("Transaction currency must match the source account currency.");
+            }
+
+            if (!HasCurrency(toAccount, money.Currency))
+            {
+                throw new InvalidOperationException("Transaction currency must match the destination account currency.");
+            }
+
+            if (fromAccount.Balance < money.Amount)
+            {
+                throw new InvalidOperationException("The source account has insufficient funds.");
+            }
+
             FromAccount = fromAccount;
             ToAccount = toAccount;
             FromAccountId = fromAccount.Id;
@@ -60,5 +96,8 @@ namespace Domain.Entities
             CurrencyCode = money.Currency.Code;
             Description = description;
         }
+
+        private static bool HasCurrency(Account account, Currency currency) =>
+            string.Equals(account.Currency.Code, currency.Code, StringComparison.OrdinalIgnoreCase);
     }
 }
